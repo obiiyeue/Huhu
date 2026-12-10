@@ -1,0 +1,632 @@
+--==================================================
+-- YMIR | BOUNTY HUNT UI
+-- Dark Modern Dashboard
+--==================================================
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Remove old UI
+if PlayerGui:FindFirstChild("YmirBountyUI") then
+    PlayerGui.YmirBountyUI:Destroy()
+end
+
+--==================================================
+-- CONFIGURATION
+--==================================================
+
+local Theme = {
+    Background = Color3.fromRGB(18, 21, 34),
+    Card = Color3.fromRGB(35, 40, 59),
+    CardDark = Color3.fromRGB(27, 32, 49),
+    Accent = Color3.fromRGB(177, 147, 255),
+    AccentDark = Color3.fromRGB(119, 83, 220),
+    White = Color3.fromRGB(248, 248, 255),
+    Gray = Color3.fromRGB(165, 168, 193),
+    Green = Color3.fromRGB(49, 226, 111),
+    Red = Color3.fromRGB(255, 78, 100),
+}
+
+local Stats = {
+    Earned = 125400,
+    Kills = 14,
+    TotalBounty = 1842600,
+    StartTime = os.clock()
+}
+
+local TargetData = {
+    Name = "SeaGhost",
+    Level = 2550,
+    Sea = 3,
+    Bounty = 4250000,
+    Health = 86,
+    Distance = 500,
+    UserId = nil
+}
+
+--==================================================
+-- UI HELPERS
+--==================================================
+
+local function Corner(object, radius)
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius or 16)
+    c.Parent = object
+    return c
+end
+
+local function Stroke(object, color, transparency)
+    local s = Instance.new("UIStroke")
+    s.Color = color or Theme.Accent
+    s.Thickness = 1
+    s.Transparency = transparency or 0.7
+    s.Parent = object
+    return s
+end
+
+local function Label(parent, text, size, position, color, font)
+    local label = Instance.new("TextLabel")
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.Size = size
+    label.Position = position
+    label.TextColor3 = color or Theme.White
+    label.Font = font or Enum.Font.Gotham
+    label.TextSize = 14
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = parent
+    return label
+end
+
+local function Button(parent, text, size, position, background)
+    local button = Instance.new("TextButton")
+    button.Size = size
+    button.Position = position
+    button.BackgroundColor3 = background
+    button.Text = text
+    button.TextColor3 = Theme.White
+    button.TextSize = 16
+    button.Font = Enum.Font.GothamMedium
+    button.AutoButtonColor = false
+    button.Parent = parent
+
+    Corner(button, 17)
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {
+            BackgroundColor3 = Theme.AccentDark
+        }):Play()
+    end)
+
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.15), {
+            BackgroundColor3 = background
+        }):Play()
+    end)
+
+    return button
+end
+
+--==================================================
+-- MAIN SCREEN
+--==================================================
+
+local Screen = Instance.new("ScreenGui")
+Screen.Name = "YmirBountyUI"
+Screen.ResetOnSpawn = false
+Screen.IgnoreGuiInset = true
+Screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+Screen.Parent = PlayerGui
+
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Size = UDim2.fromScale(0.76, 0.61)
+Main.Position = UDim2.fromScale(0.5, 0.5)
+Main.AnchorPoint = Vector2.new(0.5, 0.5)
+Main.BackgroundColor3 = Theme.Background
+Main.BorderSizePixel = 0
+Main.Parent = Screen
+
+Corner(Main, 26)
+Stroke(Main, Color3.fromRGB(80, 75, 125), 0.55)
+
+local SizeConstraint = Instance.new("UISizeConstraint")
+SizeConstraint.MinSize = Vector2.new(650, 380)
+SizeConstraint.MaxSize = Vector2.new(1100, 560)
+SizeConstraint.Parent = Main
+
+--==================================================
+-- HEADER
+--==================================================
+
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, -36, 0, 65)
+Header.Position = UDim2.fromOffset(18, 5)
+Header.BackgroundTransparency = 1
+Header.Parent = Main
+
+-- Window buttons
+
+local function WindowDot(x, color)
+    local dot = Instance.new("Frame")
+    dot.Size = UDim2.fromOffset(16, 16)
+    dot.Position = UDim2.fromOffset(x, 25)
+    dot.BackgroundColor3 = color
+    dot.BorderSizePixel = 0
+    dot.Parent = Header
+    Corner(dot, 20)
+end
+
+WindowDot(5, Color3.fromRGB(255, 75, 91))
+WindowDot(32, Color3.fromRGB(255, 190, 47))
+WindowDot(59, Color3.fromRGB(40, 220, 103))
+
+-- Logo
+
+local Logo = Label(
+    Header,
+    "▲",
+    UDim2.fromOffset(45, 45),
+    UDim2.fromOffset(108, 10),
+    Theme.Accent,
+    Enum.Font.GothamBold
+)
+Logo.TextSize = 34
+Logo.TextXAlignment = Enum.TextXAlignment.Center
+
+local Brand = Label(
+    Header,
+    "Ymir",
+    UDim2.fromOffset(75, 45),
+    UDim2.fromOffset(155, 10),
+    Theme.White,
+    Enum.Font.GothamBold
+)
+Brand.TextSize = 23
+
+local Divider = Instance.new("Frame")
+Divider.Size = UDim2.fromOffset(2, 28)
+Divider.Position = UDim2.fromOffset(240, 19)
+Divider.BackgroundColor3 = Theme.Gray
+Divider.BackgroundTransparency = 0.6
+Divider.Parent = Header
+
+local Subtitle = Label(
+    Header,
+    "Bounty Hunt",
+    UDim2.fromOffset(160, 45),
+    UDim2.fromOffset(260, 10),
+    Theme.Gray
+)
+Subtitle.TextSize = 19
+
+-- Running status
+
+local Status = Instance.new("Frame")
+Status.Size = UDim2.fromOffset(125, 38)
+Status.Position = UDim2.new(1, -145, 0, 14)
+Status.BackgroundColor3 = Theme.Card
+Status.Parent = Header
+Corner(Status, 20)
+
+local StatusDot = Instance.new("Frame")
+StatusDot.Size = UDim2.fromOffset(12, 12)
+StatusDot.Position = UDim2.fromOffset(15, 13)
+StatusDot.BackgroundColor3 = Theme.Green
+StatusDot.Parent = Status
+Corner(StatusDot, 20)
+
+local StatusText = Label(
+    Status,
+    "Running",
+    UDim2.new(1, -38, 1, 0),
+    UDim2.fromOffset(34, 0),
+    Theme.White
+)
+StatusText.TextSize = 15
+
+--==================================================
+-- SESSION CARD
+--==================================================
+
+local Session = Instance.new("Frame")
+Session.Name = "Session"
+Session.Size = UDim2.new(0.485, -5, 0.66, 0)
+Session.Position = UDim2.new(0, 18, 0, 75)
+Session.BackgroundColor3 = Theme.Card
+Session.Parent = Main
+
+Corner(Session, 24)
+
+local SessionTitle = Label(
+    Session,
+    "SESSION",
+    UDim2.new(1, -40, 0, 30),
+    UDim2.fromOffset(22, 17),
+    Theme.Gray,
+    Enum.Font.GothamBold
+)
+SessionTitle.TextSize = 16
+
+local EarnedValue = Label(
+    Session,
+    "+125,400",
+    UDim2.new(1, -40, 0, 65),
+    UDim2.fromOffset(22, 48),
+    Theme.White,
+    Enum.Font.GothamBold
+)
+EarnedValue.TextSize = 39
+
+local EarnedDescription = Label(
+    Session,
+    "Bounty earned",
+    UDim2.new(1, -40, 0, 30),
+    UDim2.fromOffset(22, 108),
+    Theme.Gray
+)
+EarnedDescription.TextSize = 16
+
+-- Separator
+
+local Separator1 = Instance.new("Frame")
+Separator1.Size = UDim2.new(1, -44, 0, 1)
+Separator1.Position = UDim2.fromOffset(22, 151)
+Separator1.BackgroundColor3 = Theme.Gray
+Separator1.BackgroundTransparency = 0.75
+Separator1.Parent = Session
+
+-- Session information rows
+
+local function StatRow(parent, y, icon, title, value)
+    local iconLabel = Label(
+        parent,
+        icon,
+        UDim2.fromOffset(25, 32),
+        UDim2.fromOffset(22, y),
+        Theme.Accent
+    )
+    iconLabel.TextSize = 18
+
+    local name = Label(
+        parent,
+        title,
+        UDim2.new(0.55, 0, 0, 32),
+        UDim2.fromOffset(52, y),
+        Theme.Gray
+    )
+    name.TextSize = 16
+
+    local amount = Label(
+        parent,
+        value,
+        UDim2.new(0.35, -15, 0, 32),
+        UDim2.new(0.65, 0, 0, y),
+        Theme.White,
+        Enum.Font.GothamMedium
+    )
+    amount.TextSize = 16
+    amount.TextXAlignment = Enum.TextXAlignment.Right
+
+    return amount
+end
+
+local TimeValue = StatRow(Session, 166, "◷", "Time elapsed", "00:12:45")
+local KillsValue = StatRow(Session, 205, "☠", "Kills", "14")
+local TotalValue = StatRow(Session, 244, "◇", "Total bounty", "1,842,600")
+
+--==================================================
+-- TARGET CARD
+--==================================================
+
+local Target = Instance.new("Frame")
+Target.Name = "Target"
+Target.Size = UDim2.new(0.485, -5, 0.66, 0)
+Target.Position = UDim2.new(0.515, -13, 0, 75)
+Target.BackgroundColor3 = Theme.Card
+Target.Parent = Main
+
+Corner(Target, 24)
+
+local TargetTitle = Label(
+    Target,
+    "TARGET",
+    UDim2.new(1, -40, 0, 30),
+    UDim2.fromOffset(22, 17),
+    Theme.Gray,
+    Enum.Font.GothamBold
+)
+TargetTitle.TextSize = 16
+
+-- Avatar
+
+local AvatarBorder = Instance.new("Frame")
+AvatarBorder.Size = UDim2.fromOffset(94, 94)
+AvatarBorder.Position = UDim2.fromOffset(22, 49)
+AvatarBorder.BackgroundColor3 = Theme.AccentDark
+AvatarBorder.Parent = Target
+Corner(AvatarBorder, 100)
+
+local Avatar = Instance.new("ImageLabel")
+Avatar.Size = UDim2.new(1, -8, 1, -8)
+Avatar.Position = UDim2.fromOffset(4, 4)
+Avatar.BackgroundColor3 = Theme.CardDark
+Avatar.Parent = AvatarBorder
+Avatar.ScaleType = Enum.ScaleType.Crop
+Corner(Avatar, 100)
+
+-- Target name
+
+local TargetName = Label(
+    Target,
+    TargetData.Name,
+    UDim2.new(1, -145, 0, 38),
+    UDim2.fromOffset(135, 57),
+    Theme.White,
+    Enum.Font.GothamBold
+)
+TargetName.TextSize = 23
+
+local TargetLevel = Label(
+    Target,
+    "Lv. 2550 • Sea 3",
+    UDim2.new(1, -145, 0, 30),
+    UDim2.fromOffset(135, 93),
+    Theme.Gray
+)
+TargetLevel.TextSize = 16
+
+-- Distance
+
+local DistanceTitle = Label(
+    Target,
+    "Distance",
+    UDim2.new(0.5, 0, 0, 30),
+    UDim2.fromOffset(22, 153),
+    Theme.Gray
+)
+DistanceTitle.TextSize = 16
+
+local DistanceValue = Label(
+    Target,
+    "500 studs",
+    UDim2.new(0.5, -22, 0, 30),
+    UDim2.new(0.5, 0, 0, 153),
+    Theme.White,
+    Enum.Font.GothamMedium
+)
+DistanceValue.TextSize = 16
+DistanceValue.TextXAlignment = Enum.TextXAlignment.Right
+
+-- Distance progress bar
+
+local ProgressBG = Instance.new("Frame")
+ProgressBG.Size = UDim2.new(1, -44, 0, 6)
+ProgressBG.Position = UDim2.fromOffset(22, 188)
+ProgressBG.BackgroundColor3 = Color3.fromRGB(72, 76, 102)
+ProgressBG.Parent = Target
+Corner(ProgressBG, 10)
+
+local Progress = Instance.new("Frame")
+Progress.Size = UDim2.fromScale(0.65, 1)
+Progress.BackgroundColor3 = Theme.Accent
+Progress.Parent = ProgressBG
+Corner(Progress, 10)
+
+-- Target stats
+
+local TargetBounty = StatRow(Target, 211, "♥", "Bounty", "4,250,000")
+local TargetHealth = StatRow(Target, 250, "♥", "Health", "86%")
+
+--==================================================
+-- FOOTER BUTTONS
+--==================================================
+
+local FooterY = 0.84
+
+local ResetButton = Button(
+    Main,
+    "↶   Reset",
+    UDim2.new(0.19, 0, 0, 48),
+    UDim2.new(0, 18, FooterY, 0),
+    Color3.fromRGB(39, 46, 65)
+)
+
+local HopButton = Button(
+    Main,
+    "⚒   Hop Server",
+    UDim2.new(0.24, 0, 0, 48),
+    UDim2.new(0.51, 0, FooterY, 0),
+    Color3.fromRGB(39, 43, 64)
+)
+
+local SkipButton = Button(
+    Main,
+    "▶   Skip Target",
+    UDim2.new(0.22, 0, 0, 48),
+    UDim2.new(0.77, -5, FooterY, 0),
+    Color3.fromRGB(248, 247, 255)
+)
+
+SkipButton.TextColor3 = Color3.fromRGB(35, 34, 53)
+
+--==================================================
+-- AVATAR FUNCTION
+--==================================================
+
+local function UpdateAvatar(userId)
+    if not userId then
+        Avatar.Image = ""
+        return
+    end
+
+    task.spawn(function()
+        local success, image = pcall(function()
+            return Players:GetUserThumbnailAsync(
+                userId,
+                Enum.ThumbnailType.HeadShot,
+                Enum.ThumbnailSize.Size150x150
+            )
+        end)
+
+        if success then
+            Avatar.Image = image
+        end
+    end)
+end
+
+--==================================================
+-- PUBLIC UI FUNCTIONS
+--==================================================
+
+local Ymir = {}
+
+function Ymir.UpdateSession(earned, kills, total)
+    Stats.Earned = earned or Stats.Earned
+    Stats.Kills = kills or Stats.Kills
+    Stats.TotalBounty = total or Stats.TotalBounty
+
+    EarnedValue.Text = "+" .. string.format("%d", Stats.Earned)
+    KillsValue.Text = tostring(Stats.Kills)
+    TotalValue.Text = string.format("%d", Stats.TotalBounty)
+end
+
+function Ymir.SetTarget(player)
+    if not player then return end
+
+    TargetData.Name = player.Name
+    TargetData.UserId = player.UserId
+
+    TargetName.Text = player.Name
+    UpdateAvatar(player.UserId)
+end
+
+function Ymir.UpdateTarget(level, sea, bounty, health, distance)
+    TargetData.Level = level or TargetData.Level
+    TargetData.Sea = sea or TargetData.Sea
+    TargetData.Bounty = bounty or TargetData.Bounty
+    TargetData.Health = health or TargetData.Health
+    TargetData.Distance = distance or TargetData.Distance
+
+    TargetLevel.Text = "Lv. " .. TargetData.Level ..
+        " • Sea " .. TargetData.Sea
+
+    TargetBounty.Text = string.format("%d", TargetData.Bounty)
+    TargetHealth.Text = TargetData.Health .. "%"
+    DistanceValue.Text = TargetData.Distance .. " studs"
+
+    Progress.Size = UDim2.fromScale(
+        math.clamp(TargetData.Distance / 800, 0, 1),
+        1
+    )
+end
+
+function Ymir.SetStatus(status)
+    StatusText.Text = status
+
+    local running = status == "Running"
+
+    StatusDot.BackgroundColor3 = running
+        and Theme.Green
+        or Theme.Red
+end
+
+--==================================================
+-- BUTTON EVENTS
+--==================================================
+
+ResetButton.MouseButton1Click:Connect(function()
+    Stats.Earned = 0
+    Stats.Kills = 0
+    Stats.StartTime = os.clock()
+
+    Ymir.UpdateSession(0, 0, Stats.TotalBounty)
+end)
+
+HopButton.MouseButton1Click:Connect(function()
+    -- Connect your authorized server-switching logic here.
+    print("[Ymir] Hop Server clicked")
+end)
+
+SkipButton.MouseButton1Click:Connect(function()
+    -- Connect your target-selection logic here.
+    print("[Ymir] Skip Target clicked")
+end)
+
+--==================================================
+-- LIVE TIMER
+--==================================================
+
+task.spawn(function()
+    while Screen.Parent do
+        local elapsed = math.floor(os.clock() - Stats.StartTime)
+
+        local hours = math.floor(elapsed / 3600)
+        local minutes = math.floor((elapsed % 3600) / 60)
+        local seconds = elapsed % 60
+
+        TimeValue.Text = string.format(
+            "%02d:%02d:%02d",
+            hours,
+            minutes,
+            seconds
+        )
+
+        task.wait(1)
+    end
+end)
+
+--==================================================
+-- DRAGGABLE WINDOW
+--==================================================
+
+local UserInputService = game:GetService("UserInputService")
+
+local dragging = false
+local dragStart
+local startPosition
+
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        dragStart = input.Position
+        startPosition = Main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+
+        local delta = input.Position - dragStart
+
+        Main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+--==================================================
+-- INITIALIZE
+--==================================================
+
+_G.YmirBountyUI = Ymir
+
+print("[Ymir] Bounty Hunt UI Loaded Successfully")
